@@ -1,0 +1,15 @@
+{
+  "name": "מצייר ומנחש",
+  "short_name": "מצייר ומנחש",
+  "description": "משחק ציור וניחוש מילים בעברית לילדים",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#7c5cff",
+  "theme_color": "#7c5cff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

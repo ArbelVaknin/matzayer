@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7c5cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="מצייר ומנחש">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="מצייר ומנחש 🎨">
+<meta property="og:description" content="משחק ציור וניחוש מילים בעברית לילדים – בואו לשחק איתנו!">
+<meta property="og:image" content="/icon-512.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>מצייר ומנחש 🎨</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- מסך פתיחה -->
+<section id="home" class="screen active">
+  <div class="card home-card">
+    <h1 class="logo">🎨 מצייר ומנחש</h1>
+    <p class="tagline">מציירים, מנחשים וצוחקים ביחד!</p>
+
+    <label class="label" for="name">איך קוראים לך?</label>
+    <input id="name" class="big-input" maxlength="16" placeholder="השם שלי..." autocomplete="off">
+
+    <div class="label">בחרו דמות:</div>
+    <div id="avatars" class="avatars"></div>
+
+    <div id="joinInvite" class="hidden">
+      <button id="joinInviteBtn" class="btn btn-green btn-huge">🚪 הצטרפות לחדר <span id="inviteCode"></span></button>
+      <div class="or">או</div>
+    </div>
+
+    <button id="createBtn" class="btn btn-orange btn-huge">✨ חדר חדש</button>
+    <div class="or">או הצטרפות עם קוד:</div>
+    <div class="row">
+      <input id="codeInput" class="big-input code-input" maxlength="4" placeholder="1234" autocomplete="off" dir="ltr" inputmode="numeric" pattern="[0-9]*">
+      <button id="joinBtn" class="btn btn-green">הצטרפות</button>
+    </div>
+  </div>
+</section>
+
+<!-- חדר המתנה -->
+<section id="lobby" class="screen">
+  <div class="card lobby-card">
+    <h2>🏠 חדר ההמתנה</h2>
+    <div class="room-code-box">
+      <div>קוד החדר:</div>
+      <div id="roomCode" class="room-code" dir="ltr"></div>
+      <div class="share-row">
+        <button id="waBtn" class="btn btn-wa btn-small">💬 שליחה בוואטסאפ</button>
+        <button id="copyLink" class="btn btn-blue btn-small">📋 העתקת קישור</button>
+      </div>
+    </div>
+
+    <h3>שחקנים (<span id="lobbyCount">0</span>)</h3>
+    <div id="lobbyPlayers" class="lobby-players"></div>
+
+    <h3>📚 על מה מציירים?</h3>
+    <p class="note small">אפשר לבחור קטגוריה אחת או כמה ביחד</p>
+    <div id="cats" class="cats"></div>
+
+    <h3>⚙️ הגדרות</h3>
+    <div id="settingsBox" class="settings">
+      <label>סיבובים
+        <select id="setRounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+      </label>
+      <label>זמן ציור
+        <select id="setTime"><option value="60">60 שניות</option><option value="80" selected>80 שניות</option><option value="100">100 שניות</option><option value="120">120 שניות</option></select>
+      </label>
+      <label>כמה מילים לבחירה
+        <select id="setChoices"><option value="3" selected>3 מילים</option><option value="4">4 מילים</option></select>
+      </label>
+      <label class="check"><input type="checkbox" id="setHints" checked> רמזים (אותיות נחשפות)</label>
+      <label class="wide">מילים משלכם (מופרדות בפסיק או בשורה חדשה)
+        <textarea id="setCustom" rows="2" placeholder="למשל: סבתא, גן ילדים, פלאפל"></textarea>
+      </label>
+      <label class="check wide"><input type="checkbox" id="setOnlyCustom"> לשחק רק עם המילים שלנו</label>
+    </div>
+    <p id="hostNote" class="note"></p>
+    <button id="startBtn" class="btn btn-green btn-huge">▶️ מתחילים!</button>
+    <button class="btn btn-ghost leaveBtn">יציאה</button>
+  </div>
+</section>
+
+<!-- מסך המשחק -->
+<section id="game" class="screen">
+  <header class="topbar">
+    <div class="timer" id="timer"><span id="timerNum">0</span></div>
+    <div class="round" id="roundLabel"></div>
+    <div class="word-area" id="wordArea"></div>
+    <button id="muteBtn" class="icon-btn" title="צלילים">🔊</button>
+  </header>
+
+  <main class="game-grid">
+    <aside class="players-panel" id="playersPanel"></aside>
+
+    <section class="board">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="canvas" width="800" height="600"></canvas>
+        <div class="overlay hidden" id="overlay"></div>
+      </div>
+      <div class="tools" id="tools">
+        <div class="colors" id="colors"></div>
+        <div class="tool-row">
+          <div class="sizes" id="sizes"></div>
+          <button class="tool-btn active" data-tool="brush" title="מכחול">🖌️</button>
+          <button class="tool-btn" data-tool="eraser" title="מחק">🧽</button>
+          <button class="tool-btn" data-tool="fill" title="דלי צבע">🪣</button>
+          <button class="tool-btn" id="undoBtn" title="ביטול">↩️</button>
+          <button class="tool-btn danger" id="clearBtn" title="ניקוי הכל">🗑️</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="chat-panel">
+      <div class="messages" id="messages"></div>
+      <form id="chatForm" class="chat-form" autocomplete="off">
+        <input id="chatInput" maxlength="60" placeholder="הניחוש שלי..." autocomplete="off" enterkeyhint="send">
+        <button class="btn btn-green" type="submit">שלח</button>
+      </form>
+    </aside>
+  </main>
+</section>
+
+<div id="toast" class="toast"></div>
+<div id="confetti"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
